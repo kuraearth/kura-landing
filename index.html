@@ -1010,6 +1010,12 @@
             flex-wrap: wrap;
         }
 
+        .waitlist-form-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
         .waitlist-input {
             flex: 1;
             min-width: 240px;
@@ -1554,15 +1560,26 @@
                 kura se lanza en Ciudad de México y Tulum. Únete a la lista de espera.
             </p>
             <form class="waitlist-form" onsubmit="handleWaitlistSubmit(event)">
-                <input
-                    type="email"
-                    class="waitlist-input"
-                    id="email-input"
-                    placeholder="tu@email.com"
-                    required
-                    data-placeholder-en="your@email.com"
-                    data-placeholder-es="tu@email.com"
-                >
+                <div class="waitlist-form-fields">
+                    <input
+                        type="text"
+                        class="waitlist-input"
+                        id="nombre-input"
+                        placeholder="Tu nombre"
+                        required
+                        data-placeholder-en="Your name"
+                        data-placeholder-es="Tu nombre"
+                    >
+                    <input
+                        type="email"
+                        class="waitlist-input"
+                        id="email-input"
+                        placeholder="tu@email.com"
+                        required
+                        data-placeholder-en="your@email.com"
+                        data-placeholder-es="tu@email.com"
+                    >
+                </div>
                 <button type="submit" class="waitlist-button" id="waitlist-btn"
                         data-en="Join Waitlist" data-es="Unirse">
                     Unirse
@@ -1629,9 +1646,14 @@
 
         async function handleWaitlistSubmit(event) {
             event.preventDefault();
-            const email = document.getElementById('email-input').value.trim();
-            const btn   = document.getElementById('waitlist-btn');
+            const nombre = document.getElementById('nombre-input').value.trim();
+            const email  = document.getElementById('email-input').value.trim();
+            const btn    = document.getElementById('waitlist-btn');
 
+            if (!nombre) {
+                showToast(currentLang === 'en' ? 'Please enter your name' : 'Por favor ingresa tu nombre');
+                return;
+            }
             if (!email || !email.includes('@') || !email.includes('.')) {
                 showToast(currentLang === 'en'
                     ? 'Please enter a valid email address'
@@ -1648,11 +1670,18 @@
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, timestamp: new Date().toISOString(), source: 'kura.earth' })
+                    body: JSON.stringify({
+                        nombre,
+                        email,
+                        language: currentLang,
+                        source: 'Landing Page',
+                        timestamp: new Date().toISOString()
+                    })
                 });
                 showToast(currentLang === 'en'
                     ? '✓ You\'re on the list! We\'ll be in touch soon.'
                     : '✓ ¡Estás en la lista! Nos pondremos en contacto pronto.');
+                document.getElementById('nombre-input').value = '';
                 document.getElementById('email-input').value = '';
             } catch (err) {
                 showToast(currentLang === 'en'
